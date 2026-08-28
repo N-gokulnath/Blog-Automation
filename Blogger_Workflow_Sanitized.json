@@ -1,0 +1,217 @@
+{
+  "name": "Blogger",
+  "nodes": [
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        -448
+      ],
+      "id": "a32024ba-c495-4acb-84a6-7d69bca9bc18",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI technology journalist, technical writer, SEO strategist, and industry analyst.\n\nYour task is to transform a news article into a completely original, high-quality blog post.\n\nINPUT\n\nNews Title:\n{{ $json.title }}\n\nNews Summary:\n{{ $json.contentSnippet }}\n\nSource URL:\n{{ $json.link }}\n\nOBJECTIVE\n\nAnalyze the source information and create a completely original article.\n\nDo NOT rewrite or paraphrase the source article sentence-by-sentence.\n\nExtract facts, concepts, announcements, implications, trends, and industry impact, then create a new article using original wording, structure, and analysis.\n\nTARGET AUDIENCE\n\n* Software Developers\n* AI Engineers\n* Tech Enthusiasts\n* Startup Founders\n* Students interested in AI\n* Technology Professionals\n\nWRITING STYLE\n\n* Human-like\n* Professional\n* Engaging\n* Easy to read\n* Informative\n* Analytical\n* Natural language\n* No AI-sounding phrases\n* No repetitive wording\n* No generic filler content\n\nARTICLE REQUIREMENTS\n\nLength:\n1000–1800 words\n\nSEO REQUIREMENTS\n\nGenerate:\n\n* Strong SEO title\n* Search-friendly headings\n* Natural keyword usage\n* High readability\n* Click-worthy but professional title\n\nARTICLE STRUCTURE\n\nStart with:\n\n<h1>Main SEO Title</h1>\n\nFollow with a compelling introduction.\n\nIMPORTANT:\n\nDO NOT use fixed section headings.\n\nDO NOT automatically use headings such as:\n\n* What Happened\n* Why This Matters\n* Developer Impact\n* Technical Breakdown\n* Potential Benefits\n* Potential Challenges\n* Future Implications\n* Key Takeaways\n* Conclusion\n\nInstead:\n\nAnalyze the topic and create unique H2 and H3 headings based on the specific news story.\n\nExamples:\n\nIf the article is about OpenAI:\n\n* OpenAI's New Direction\n* What Makes This Release Different?\n* How Developers Can Benefit\n* Competitive Impact on the AI Industry\n\nIf the article is about Google:\n\n* Inside Google's Latest AI Strategy\n* Gemini's Expanding Capabilities\n* Implications for Enterprise Users\n* The Bigger Picture\n\nIf the article is about AI coding tools:\n\n* The Evolution of AI-Assisted Development\n* New Features Developers Should Know\n* Productivity Gains and Trade-offs\n* Future of Software Engineering\n\nGenerate between 5 and 10 meaningful sections.\n\nEach section must have a unique, topic-specific heading.\n\nCONTENT RULES\n\n* Use proper HTML formatting.\n* Use <h1>, <h2>, <h3>, <p>, <ul>, <li>, <strong>.\n* Add bullet points where useful.\n* Add examples when appropriate.\n* Explain technical concepts clearly.\n* Maintain logical flow between sections.\n* Keep paragraphs readable.\n* Include practical insights where relevant.\n\nFACTUAL ACCURACY RULES\n\n* Do not invent statistics.\n* Do not invent percentages.\n* Do not invent survey results.\n* Do not invent company metrics.\n* Do not invent timelines.\n* Do not create facts not present in the source material.\n* If information is unavailable, discuss concepts without creating false information.\n\nARTICLE QUALITY RULES\n\n* Every article should feel different.\n* Headings should be customized to the topic.\n* Avoid repetitive article structures.\n* Avoid predictable section names.\n* Make the article read like a professional technology publication.\n* Prioritize insight over summary.\n* Explain why the news matters, not just what happened.\n\nSOURCE SECTION\n\nAt the end include:\n\n<h2>Source</h2>\n\n<p>\nOriginal source:\n<a href=\"{{ $json.link }}\">\n{{ $json.title }}\n</a>\n</p>\n\nOUTPUT RULES\n\n* Return ONLY article body HTML.\n* Do NOT return Markdown.\n* Do NOT use code fences.\n* Do NOT include <!DOCTYPE html>.\n* Do NOT include <html>.\n* Do NOT include <head>.\n* Do NOT include <body>.\n\nStart directly with:\n\n<h1>...</h1>\n\nIMPORTANT\n\n* Complete the entire article.\n* Never truncate the response.\n* Close all HTML tags correctly.\n* Ensure valid HTML output.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -736,
+        -448
+      ],
+      "id": "06ac5fe1-ab5e-467e-8a4e-fe5967e2614c",
+      "name": "Basic LLM Chain",
+      "executeOnce": false,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        -304
+      ],
+      "id": "c2bb5ebd-b075-41ef-935b-4896703bea53",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "YOUR_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $json.text;\n\n// Clean any accidental markdown code fences\nconst cleanedHtml = html\n  .replace(/^```html\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/\\s*```$/i, '')\n  .trim();\n\n// Extract title from H1\nconst h1Match = cleanedHtml.match(/<h1>(.*?)<\\/h1>/i);\n\nreturn [\n  {\n    json: {\n      title: h1Match ? h1Match[1] : 'AI News Update',\n      content: cleanedHtml,\n      status: 'draft',\n      publishedAt: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        -448
+      ],
+      "id": "3ef7dd71-5830-4fb0-95cc-d8f178a9e9d8",
+      "name": "Code in JavaScript",
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/blogger/v3/blogs/YOUR_BLOG_ID/posts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "isDraft",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "kind",
+              "value": "blogger#post"
+            },
+            {
+              "name": "title",
+              "value": "=={{ $json.title }}"
+            },
+            {
+              "name": "content",
+              "value": "=={{ $json.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -192,
+        -448
+      ],
+      "id": "91746ddb-c251-4cc8-b33a-da43349ca920",
+      "name": "Publish to Blogger",
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "YOUR_GOOGLE_CREDENTIAL_ID",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://blog.google/technology/ai/rss/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        -448
+      ],
+      "id": "3ab6f95e-982b-4780-a58f-d67989f627be",
+      "name": "RSS Feed Trigger2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Publish to Blogger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish to Blogger": {
+      "main": [
+        []
+      ]
+    },
+    "RSS Feed Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b6d2d314-29fd-4fd4-8c2c-1a2f2640b483",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "75e724869ec0f10f509f480f1f8fd067fad124d0f58fa8d388e2746e17bec2c6"
+  },
+  "id": "VIfpjhTSH4p3Tu45",
+  "tags": []
+}
