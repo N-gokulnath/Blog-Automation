@@ -1,21 +1,4 @@
-# Blogger Automation Workflow - Quick Reference
-
-## 🔐 Security Changes Made
-
-### ✅ Removed (Sanitized)
-```
-❌ cTyjIiOAprjT7YZh           → YOUR_OPENROUTER_CREDENTIAL_ID
-❌ GUtIdYcAmdypauz6           → YOUR_GOOGLE_CREDENTIAL_ID
-❌ 3104040772031582725        → YOUR_BLOG_ID
-```
-
-### ✅ Preserved (Safe to Share)
-```
-✅ Workflow logic & connections
-✅ Node configuration
-✅ Prompt templates
-✅ RSS feed URL
-✅ API endpoint structure
+# Blogger Automation Workflow - Quick References
 ```
 
 ---
